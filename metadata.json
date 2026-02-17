@@ -1,0 +1,5 @@
+{
+  "name": "EME Project Tracker",
+  "description": "A comprehensive project task management system with RBAC, dashboard metrics, audit logs, and AI-powered insights for project tracking.",
+  "requestFramePermissions": []
+}
