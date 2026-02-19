@@ -1,5 +1,47 @@
 
-import { Task, TaskStatus, AuditLog, User } from '../types';
+import { Task } from "../types";
+
+const ensureOk = async (response: Response) => {
+  if (response.ok) return;
+  const payload = await response.json().catch(() => ({}));
+  const message =
+    typeof payload.error === "string"
+      ? payload.error
+      : `Request failed with status ${response.status}`;
+  throw new Error(message);
+};
+
+export const getTasks = async (): Promise<Task[]> => {
+  const response = await fetch("/api/tasks");
+  await ensureOk(response);
+  const data = (await response.json()) as { tasks: Task[] };
+  return data.tasks ?? [];
+};
+
+export const updateTask = async (
+  taskId: string,
+  updates: Partial<Task>,
+): Promise<Task> => {
+  const response = await fetch("/api/tasks", {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ id: taskId, ...updates }),
+  });
+  await ensureOk(response);
+  const data = (await response.json()) as { task: Task };
+  return data.task;
+};
+
+export const importTasks = async (tasks: Task[]): Promise<Task[]> => {
+  const response = await fetch("/api/tasks-import", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ tasks }),
+  });
+  await ensureOk(response);
+  const data = (await response.json()) as { tasks: Task[] };
+  return data.tasks ?? [];
+};
 
 export const parseExcelDate = (raw: string): { iso: string | null, original: string } => {
   if (!raw || raw.toLowerCase().includes('por definir')) {
